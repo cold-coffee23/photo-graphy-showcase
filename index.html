@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Photography Showcase</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins,sans-serif;
+}
+
+body{
+  min-height:100vh;
+  color:#1f2937;
+  background:linear-gradient(135deg,#fdf6ec,#f5e6ca,#fff1e6,#e7d3b0);
+}
+
+/* ---------- INTRO ---------- */
+#intro{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:20px;
+}
+
+.introCard{
+  width:90%;
+  max-width:450px;
+  background:rgba(255,255,255,0.7);
+  backdrop-filter:blur(18px);
+  border-radius:22px;
+  padding:50px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.08);
+  animation:fadeUp 1s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.introCard h1{
+  font-size:28px;
+  color:#b45309;
+}
+
+.introCard p{
+  margin-top:10px;
+  font-size:14px;
+  opacity:0.7;
+}
+
+.introCard button{
+  margin-top:20px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  background:#b45309;
+  color:white;
+}
+
+/* ---------- APP ---------- */
+#app{
+  display:none;
+  padding:20px;
+  justify-content:center;
+}
+
+.container{
+  width:1000px;
+}
+
+.header{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.header h2{
+  color:#b45309;
+}
+
+/* gallery */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+
+.imgCard{
+  position:relative;
+  height:220px;
+  overflow:hidden;
+  border-radius:16px;
+  cursor:pointer;
+}
+
+.imgCard img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:0.4s;
+}
+
+.imgCard:hover img{
+  transform:scale(1.1);
+}
+
+.caption{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  padding:8px 10px;
+  font-size:12px;
+  color:white;
+  background:linear-gradient(to top,rgba(0,0,0,0.6),transparent);
+}
+
+/* ---------- VIEWER ---------- */
+.viewer{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.92);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+
+  opacity:0;
+  transform:scale(1.05);
+  transition:0.3s ease;
+}
+
+.viewer.active{
+  opacity:1;
+  transform:scale(1);
+}
+
+.viewer img{
+  width:90%;
+  max-width:850px;
+  border-radius:12px;
+  transition:0.3s ease;
+}
+
+.viewerText{
+  color:white;
+  margin-top:10px;
+  text-align:center;
+}
+
+.close{
+  position:absolute;
+  top:20px;
+  right:20px;
+  color:white;
+  font-size:22px;
+  cursor:pointer;
+}
+
+/* responsive */
+@media(max-width:768px){
+  .gallery{
+    grid-template-columns:1fr 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🌅 INTRO -->
+<div id="intro">
+  <div class="introCard">
+    <h1>📷 Photography</h1>
+    <p>A cinematic space to showcase visual stories.</p>
+    <button onclick="enter()">Enter Gallery</button>
+  </div>
+</div>
+
+<!-- 📸 APP -->
+<div id="app">
+  <div class="container">
+
+    <div class="header">
+      <h2>Gallery</h2>
+      <p>Click to view fullscreen • Use keyboard ← → Esc</p>
+    </div>
+
+    <div class="gallery">
+
+      <div class="imgCard" onclick="openImg(0)">
+        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"/>
+        <div class="caption">Golden Mountains</div>
+      </div>
+
+      <div class="imgCard" onclick="openImg(1)">
+        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470"/>
+        <div class="caption">Ocean View</div>
+      </div>
+
+      <div class="imgCard" onclick="openImg(2)">
+        <img src="https://images.unsplash.com/photo-1493246507139-91e8fad9978e"/>
+        <div class="caption">City Lights</div>
+      </div>
+
+      <div class="imgCard" onclick="openImg(3)">
+        <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429"/>
+        <div class="caption">Desert Calm</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 🔍 VIEWER -->
+<div class="viewer" id="viewer" onclick="outsideClose(event)">
+  <div class="close" onclick="closeImg()">✖</div>
+  <img id="bigImg"/>
+  <div class="viewerText" id="caption"></div>
+</div>
+
+<script>
+
+const images = [
+  {src:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee", cap:"Golden Mountains"},
+  {src:"https://images.unsplash.com/photo-1501785888041-af3ef285b470", cap:"Ocean View"},
+  {src:"https://images.unsplash.com/photo-1493246507139-91e8fad9978e", cap:"City Lights"},
+  {src:"https://images.unsplash.com/photo-1500534314209-a25ddb2bd429", cap:"Desert Calm"}
+];
+
+let current = 0;
+
+function enter(){
+  document.getElementById("intro").style.display="none";
+  document.getElementById("app").style.display="flex";
+}
+
+function openImg(i){
+  current = i;
+  document.getElementById("bigImg").src = images[i].src;
+  document.getElementById("caption").innerText = images[i].cap;
+
+  const v = document.getElementById("viewer");
+  v.style.display="flex";
+  setTimeout(()=>v.classList.add("active"),10);
+}
+
+function closeImg(){
+  const v = document.getElementById("viewer");
+  v.classList.remove("active");
+  setTimeout(()=>v.style.display="none",200);
+}
+
+function outsideClose(e){
+  if(e.target.id==="viewer") closeImg();
+}
+
+/* ⌨️ keyboard controls */
+document.addEventListener("keydown",(e)=>{
+  const v = document.getElementById("viewer");
+  if(v.style.display!=="flex") return;
+
+  if(e.key==="Escape") closeImg();
+  if(e.key==="ArrowRight"){
+    current = (current+1)%images.length;
+    openImg(current);
+  }
+  if(e.key==="ArrowLeft"){
+    current = (current-1+images.length)%images.length;
+    openImg(current);
+  }
+});
+
+</script>
+
+</body>
+</html>
